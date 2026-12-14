@@ -1,6 +1,6 @@
 # otanim 格式规范（`.otanim`，版本 1）
 
-轻量的 2D 剪纸动画格式。转换时把骨骼动画「烤」成每一帧的网格顶点，播放端不需要骨骼、约束、曲线和蒙皮：只要「一张贴图＋若干三角形＋每帧的顶点位置」，相邻两帧之间线性插值。Spine、DragonBones、Live2D 的二维部分都能转成它；目前的转换器是本仓库的 `cmd/spine2otanim`（Spine 3.8）。
+轻量的 2D 剪纸动画格式。转换时把骨骼动画「烤」成每一帧的网格顶点，播放端不需要骨骼、约束、曲线和蒙皮：只要「一张贴图＋若干三角形＋每帧的顶点位置」，相邻两帧之间线性插值。Spine、DragonBones、Live2D 的二维部分都能转成它；目前的转换器是本仓库的 `cmd/spine2otanim`（Spine 3.8）和 `cmd/gif2otanim`（GIF 逐帧动画：每张画面一个矩形部件）。
 
 2026-11-16 为 OurTaikoPlay「会动的 puchichara」设计。参考实现是本仓库根目录的 Go 包 `ourtaiko.org/otanim`（`otanim.go`）。
 

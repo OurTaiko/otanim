@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"ourtaiko.org/otanim"
+	"ourtaiko.org/otanim/internal/picture"
 	"ourtaiko.org/otanim/spine"
 )
 
@@ -211,7 +212,7 @@ func bake(o options, sk *spine.Skeleton, clips []clipSpec) error {
 		premultiplied = true
 	case "no":
 	case "auto":
-		if premultiplied, err = looksPremultiplied(texture); err != nil {
+		if premultiplied, err = picture.LooksPremultiplied(texture); err != nil {
 			return err
 		}
 		if !premultiplied {
@@ -246,11 +247,11 @@ func bake(o options, sk *spine.Skeleton, clips []clipSpec) error {
 	}
 	file.Parts = b.parts
 	if !o.KeepTexture {
-		if file.Texture, err = repack(file.Texture, file.Parts, 2); err != nil {
+		if file.Texture, err = picture.Repack(file.Texture, file.Parts, 2); err != nil {
 			return err
 		}
 	}
-	if file.Texture, err = shrink(file.Texture, o.MaxTexture); err != nil {
+	if file.Texture, err = picture.Shrink(file.Texture, o.MaxTexture); err != nil {
 		return err
 	}
 	if o.View != nil {
@@ -301,13 +302,13 @@ func bake(o options, sk *spine.Skeleton, clips []clipSpec) error {
 			return fmt.Errorf("reading the written file back: %w", err)
 		}
 		if o.Preview != "" {
-			if err := writePreviews(back, o.Preview, o.PreviewSize); err != nil {
+			if err := picture.WritePreviews(back, o.Preview, o.PreviewSize); err != nil {
 				return err
 			}
 			fmt.Println("previews in", o.Preview)
 		}
 		if o.Icon != "" {
-			if err := writeIcon(back, o.Icon, o.IconSize); err != nil {
+			if err := picture.WriteIcon(back, o.Icon, o.IconSize); err != nil {
 				return err
 			}
 			fmt.Println("icon", o.Icon)
