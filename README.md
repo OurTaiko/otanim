@@ -6,6 +6,8 @@
 - 根目录的 Go 包 `ourtaiko.org/otanim`（`otanim.go`）：读写的参考实现。
 - `spine/`：Spine 3.8 二进制骨骼与图集的读取和姿势求解。按公开的格式自己写，没有用官方 Spine Runtimes（它的许可要求 Spine 授权）。
 - `cmd/spine2otanim`：Spine → otanim 转换器。
+- `cmd/gif2otanim`：GIF → otanim 转换器（逐帧动画，不需要骨骼）。
+- `internal/picture`：两个转换器共用的贴图处理（重新打包、缩小、预乘）和预览、图标的绘制。
 - `cmd/skeldump`：打印一个 `.skel` 用到了什么（约束、附件种类、时间轴），用来判断转换器支不支持。
 
 ```sh
@@ -42,6 +44,21 @@ go install ./cmd/spine2otanim                                  # 装成命令
 - `-preview <目录>`：把写好的文件读回来，每个片段画一张帧条 PNG 和一段 GIF，用来检查。
 
 - `-icon <文件>`（配置里 `icon`）：把 `idle` 片段（没有就第一个）的第一帧按它自己的范围取景，画成 `-icon-size`（默认 128）见方的透明 PNG，给换装页的列表当图标（放到桶里的 `icons/puchi/<id>.png`）。
+
+## gif2otanim
+
+```sh
+go run ./cmd/gif2otanim -beats 2 -icon 图标.png -preview /tmp/preview 角色.gif        # 一个 GIF 就是 idle
+go run ./cmd/gif2otanim -o 角色.otanim idle=站.gif gogo=跳.gif happy=笑.gif:once     # 每个 GIF 一个片段
+```
+
+- 每张**不同的**画面是一个部件（贴图上的一块矩形），片段的每一帧只画其中一张；同一张画面不管出现在几帧、几个片段里都只存一次。不同画面是不同部件，所以播放端不会在它们之间插值，和原 GIF 一样逐张切换。
+- otanim 的帧是等间隔的：GIF 各帧的停留时间取最大公约数当一步，停得久的帧占几步。0 和 1（百分之一秒）按浏览器的习惯当 10。
+- 速度：默认和 GIF 一样。`-beats N` 让每个片段正好 N 拍（按 100 BPM，puchichara 的片段帧率就是按这个速度定的，游戏和网站再按咚酱的 BPM 加减速），`-seconds S` 直接给时长。想跟拍就用 `-beats`。
+- `:once` 是一次性片段，会多补一帧，让 GIF 最后一张画面停够它原来的时间。
+- 视野是所有画面里不透明部分的包围盒加 `-pad`（默认 4，GIF 像素），四周的空白自动裁掉；顶点单位就是 GIF 像素（`unit` 为 1）。
+- 贴图缩到 `-max-texture`（默认 1024）以内，存成预乘（GIF 只有全透明和不透明，缩小后边缘变平滑，预乘保证过滤时不出黑边）。
+- `-preview`、`-icon`、`-icon-size` 同 spine2otanim。
 
 ## 例子
 

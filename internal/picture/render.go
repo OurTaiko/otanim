@@ -1,4 +1,6 @@
-package main
+// Package picture is what the converters share: the texture an .otanim carries (repacked,
+// scaled, premultiplied) and pictures of a written file (previews and the list icon).
+package picture
 
 import (
 	"bytes"
@@ -154,9 +156,9 @@ func flatten(buf []float32, w, h int, bg color.NRGBA) *image.NRGBA {
 	return img
 }
 
-// writePreviews writes, for each clip, <clip>.png (its frames side by side, up to 12) and
+// WritePreviews writes, for each clip, <clip>.png (its frames side by side, up to 12) and
 // <clip>.gif (it playing, on a light background), each frame size×size.
-func writePreviews(f *otanim.File, dir string, size int) error {
+func WritePreviews(f *otanim.File, dir string, size int) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
@@ -204,9 +206,9 @@ func writeImage(path string, enc func(*bytes.Buffer) error) error {
 	return os.WriteFile(path, b.Bytes(), 0o644)
 }
 
-// writeIcon writes the first frame of the "idle" clip (or the first clip) as a size×size PNG on
+// WriteIcon writes the first frame of the "idle" clip (or the first clip) as a size×size PNG on
 // a transparent background: the picture a list of puchichara shows.
-func writeIcon(f *otanim.File, path string, size int) error {
+func WriteIcon(f *otanim.File, path string, size int) error {
 	r, err := newRenderer(f)
 	if err != nil {
 		return err
